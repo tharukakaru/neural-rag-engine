@@ -1,100 +1,173 @@
 ﻿# Neural RAG Engine
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-Framework-009688)
-![Machine Learning](https://img.shields.io/badge/Machine%20Learning-scikit--learn-orange)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-green)
+![PyTorch](https://img.shields.io/badge/PyTorch-AI-red)
+![Streamlit](https://img.shields.io/badge/Streamlit-Frontend-FF4B4B)
+![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-black)
 ![CI](https://github.com/tharukakaru/neural-rag-engine/actions/workflows/ci.yml/badge.svg)
-![Status](https://img.shields.io/badge/Status-Active%20Development-green)
 
-## Overview
+An experimental local Retrieval-Augmented Generation framework
+combining lexical search, transformer embeddings, hybrid retrieval
+and local language model inference.
 
-A modular document retrieval and RAG experimentation toolkit built using Python, FastAPI and scikit-learn.
+## Features
 
-The current implementation uses TF-IDF vectorization and cosine similarity for document retrieval and relevance ranking.
+- TF-IDF lexical retrieval
+- Transformer-based semantic retrieval
+- Reciprocal Rank Fusion hybrid search
+- Configurable overlapping document chunking
+- PDF and text document ingestion
+- Local LLM inference through Ollama
+- Interactive Streamlit interface
+- FastAPI retrieval API
+- Retrieval evaluation and benchmarking
+- Automated tests and GitHub Actions CI
+- Docker deployment configuration
 
-## Key Features
+## Architecture
 
-- Document indexing and vectorization
-- Cosine similarity ranking
-- Configurable top-k retrieval
-- REST API with FastAPI
-- Interactive Swagger documentation
-- Automated unit testing
-- GitHub Actions continuous integration
-
-## System Architecture
-
-    Input Documents
-          |
-          v
-    TF-IDF Vectorization
-          |
-          v
-    Document Index
-          |
-          v
-    Cosine Similarity Ranking <--- User Query
-          |
-          v
-    Ranked Results
-          |
-          v
-    FastAPI Response
+```mermaid
+flowchart TD
+    A[PDF or Text Document] --> B[Document Processor]
+    B --> C[Text Chunks]
+    Q[User Question] --> D[TF-IDF Retrieval]
+    Q --> E[Neural Retrieval]
+    C --> D
+    C --> E
+    D --> F[Reciprocal Rank Fusion]
+    E --> F
+    F --> G[Retrieved Context]
+    G --> H[Ollama - Qwen 2.5]
+    H --> I[Generated Answer]
+    G --> J[Retrieved Sources]
+```
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
 | Language | Python 3.12 |
-| Machine Learning | scikit-learn |
-| Retrieval | TF-IDF |
-| Ranking | Cosine Similarity |
+| Lexical retrieval | scikit-learn |
+| Embeddings | Sentence Transformers |
+| Embedding model | all-MiniLM-L6-v2 |
+| AI framework | PyTorch |
+| Language model | Qwen 2.5 1.5B |
+| Local inference | Ollama |
 | Backend | FastAPI |
-| Server | Uvicorn |
-| Testing | unittest |
-| CI | GitHub Actions |
+| Frontend | Streamlit |
+| PDF processing | pypdf |
+| CI/CD | GitHub Actions |
 
-## Getting Started
+## Installation
 
-    git clone https://github.com/tharukakaru/neural-rag-engine.git
-    cd neural-rag-engine
-    pip install -r requirements.txt
-    python demo.py
+Clone the repository:
 
-## Run the API
+```bash
+git clone https://github.com/tharukakaru/neural-rag-engine.git
+cd neural-rag-engine
+python -m venv .venv
+```
 
-    python -m uvicorn api:app --port 8000
+Activate the virtual environment on Windows:
 
-Swagger documentation: http://localhost:8000/docs
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
 
-## API Endpoints
+Install dependencies:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | / | Service status |
-| GET | /health | Health check |
-| POST | /search | Document retrieval |
+```bash
+pip install -r requirements.txt
+pip install -r requirements-neural.txt
+pip install -r requirements-ui.txt
+```
 
-## Automated Testing
+Install Ollama separately and download the language model:
 
-    python -m unittest discover -v
+```bash
+ollama pull qwen2.5:1.5b
+```
 
-The initial five retrieval unit tests have passed locally.
+## Running the Application
+
+Start Ollama if it is not already running.
+
+```bash
+python -m streamlit run app.py
+```
+
+Open http://localhost:8501 in your browser.
+
+## REST API
+
+```bash
+python -m uvicorn api:app --port 8000
+```
+
+API documentation: http://localhost:8000/docs
+
+The current REST API provides lexical retrieval.
+
+## Run the RAG Demo
+
+```bash
+python rag_demo.py
+```
+
+## Run Automated Tests
+
+```bash
+python -m unittest discover -v
+```
+
+## Retrieval Benchmark
+
+```bash
+python benchmark.py
+```
+
+Results measured on a Ryzen 7 8845HS laptop with 16 GB RAM.
+
+| Method | Recall@3 | Precision@3 | MRR | Latency |
+|---|---:|---:|---:|---:|
+| TF-IDF | 75% | 25% | 0.625 | 0.70 ms |
+| Neural | 100% | 41.67% | 1.000 | 6.38 ms |
+| Hybrid | 87.5% | 33.33% | 0.8333 | 7.36 ms |
+
+These results represent a four-query demonstration benchmark,
+not general retrieval accuracy.
+
+## Docker
+
+An experimental Docker configuration is included.
+
+```bash
+docker build -t neural-rag-engine .
+docker run -p 8000:8000 neural-rag-engine
+```
+
+The container targets the retrieval API.
+Container execution has not yet been validated.
+
+## Limitations
+
+- Scanned PDF documents require additional OCR support.
+- Generated answers and citations may be inaccurate.
+- Evaluation currently uses a small demonstration dataset.
+- Neural and generative components require expanded test coverage.
+- Docker deployment is not yet validated.
 
 ## Roadmap
 
-- [x] Core retrieval engine
-- [x] REST API
-- [x] Automated testing
-- [x] Continuous integration
-- [ ] Neural embeddings
-- [ ] Hybrid search
-- [ ] LLM integration
-- [ ] Document ingestion
-- [ ] Docker deployment
-- [ ] Retrieval benchmarking
+- Persistent vector database integration
+- Multi-document retrieval
+- Streaming LLM responses
+- Page-level source citations in the UI
+- Expanded retrieval and generation evaluation
+- Full RAG API integration
+- Validated container deployment
 
 ## Project Status
 
-Active development. This version implements lexical retrieval.
-Neural retrieval and generative capabilities are planned extensions.
+Experimental AI engineering portfolio project.
