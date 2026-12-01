@@ -1,0 +1,26 @@
+{
+  "TF-IDF": {
+    "queries": 4,
+    "top_k": 3,
+    "recall_at_k": 0.75,
+    "precision_at_k": 0.25,
+    "mrr": 0.625,
+    "avg_latency_ms": 0.7
+  },
+  "Neural": {
+    "queries": 4,
+    "top_k": 3,
+    "recall_at_k": 1.0,
+    "precision_at_k": 0.4167,
+    "mrr": 1.0,
+    "avg_latency_ms": 6.38
+  },
+  "Hybrid": {
+    "queries": 4,
+    "top_k": 3,
+    "recall_at_k": 0.875,
+    "precision_at_k": 0.3333,
+    "mrr": 0.8333,
+    "avg_latency_ms": 7.36
+  }
+}
